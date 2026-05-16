@@ -19,7 +19,7 @@ export default function CharterFlights() {
     }
     acc[flight.destinationId].push(flight);
     return acc;
-  }, {} as Record<number, typeof flights>);
+  }, {} as Record<number, NonNullable<typeof flights>>);
 
   return (
     <PublicLayout>

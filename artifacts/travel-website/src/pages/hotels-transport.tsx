@@ -37,7 +37,7 @@ export default function HotelsTransport() {
     }
     acc[pkg.hotelId].push(pkg);
     return acc;
-  }, {} as Record<number, typeof packages>);
+  }, {} as Record<number, NonNullable<typeof packages>>);
 
   return (
     <PublicLayout>

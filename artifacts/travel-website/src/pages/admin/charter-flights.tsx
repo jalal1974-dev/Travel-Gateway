@@ -8,6 +8,7 @@ import {
   useCreateCharterFlight,
   useUpdateCharterFlight,
   useDeleteCharterFlight,
+  getGetPublicCharterFlightsQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
@@ -123,6 +124,7 @@ export default function AdminCharterFlights() {
         {
           onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: getListCharterFlightsQueryKey({ destinationId: parsedDestId }) });
+            queryClient.invalidateQueries({ queryKey: getGetPublicCharterFlightsQueryKey() });
             toast.success("Flight updated");
             setIsDialogOpen(false);
           },
@@ -135,6 +137,7 @@ export default function AdminCharterFlights() {
         {
           onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: getListCharterFlightsQueryKey({ destinationId: parsedDestId }) });
+            queryClient.invalidateQueries({ queryKey: getGetPublicCharterFlightsQueryKey() });
             toast.success("Flight created");
             setIsDialogOpen(false);
           },
@@ -151,6 +154,7 @@ export default function AdminCharterFlights() {
         {
           onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: getListCharterFlightsQueryKey({ destinationId: parsedDestId }) });
+            queryClient.invalidateQueries({ queryKey: getGetPublicCharterFlightsQueryKey() });
             toast.success("Flight deleted");
           },
           onError: () => toast.error("Failed to delete flight"),

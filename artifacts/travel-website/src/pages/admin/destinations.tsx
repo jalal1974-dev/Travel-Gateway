@@ -6,13 +6,16 @@ import {
   useCreateDestination,
   useUpdateDestination,
   useDeleteDestination,
+  getGetPublicPackagesQueryKey,
+  getGetPublicHotelsTransportQueryKey,
+  getGetPublicDestinationsSummaryQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Dialog, DialogContent, Form, FormControl, FormField, FormItem, FormLabel, FormMessage, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Switch } from "@/components/ui/switch";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -92,6 +95,9 @@ export default function AdminDestinations() {
         {
           onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: getListDestinationsQueryKey() });
+            queryClient.invalidateQueries({ queryKey: getGetPublicPackagesQueryKey() });
+            queryClient.invalidateQueries({ queryKey: getGetPublicHotelsTransportQueryKey() });
+            queryClient.invalidateQueries({ queryKey: getGetPublicDestinationsSummaryQueryKey() });
             toast.success("Destination updated");
             setIsDialogOpen(false);
           },
@@ -104,6 +110,9 @@ export default function AdminDestinations() {
         {
           onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: getListDestinationsQueryKey() });
+            queryClient.invalidateQueries({ queryKey: getGetPublicPackagesQueryKey() });
+            queryClient.invalidateQueries({ queryKey: getGetPublicHotelsTransportQueryKey() });
+            queryClient.invalidateQueries({ queryKey: getGetPublicDestinationsSummaryQueryKey() });
             toast.success("Destination created");
             setIsDialogOpen(false);
           },
@@ -120,6 +129,9 @@ export default function AdminDestinations() {
         {
           onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: getListDestinationsQueryKey() });
+            queryClient.invalidateQueries({ queryKey: getGetPublicPackagesQueryKey() });
+            queryClient.invalidateQueries({ queryKey: getGetPublicHotelsTransportQueryKey() });
+            queryClient.invalidateQueries({ queryKey: getGetPublicDestinationsSummaryQueryKey() });
             toast.success("Destination deleted");
           },
           onError: () => toast.error("Failed to delete destination"),

@@ -8,6 +8,9 @@ import {
   useCreateHotel,
   useUpdateHotel,
   useDeleteHotel,
+  getGetPublicPackagesQueryKey,
+  getGetPublicHotelsTransportQueryKey,
+  getGetPublicDestinationsSummaryQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
@@ -119,6 +122,9 @@ export default function AdminHotels() {
         {
           onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: getListHotelsQueryKey({ destinationId: parsedDestId }) });
+            queryClient.invalidateQueries({ queryKey: getGetPublicPackagesQueryKey() });
+            queryClient.invalidateQueries({ queryKey: getGetPublicHotelsTransportQueryKey() });
+            queryClient.invalidateQueries({ queryKey: getGetPublicDestinationsSummaryQueryKey() });
             toast.success("Hotel updated");
             setIsDialogOpen(false);
           },
@@ -131,6 +137,9 @@ export default function AdminHotels() {
         {
           onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: getListHotelsQueryKey({ destinationId: parsedDestId }) });
+            queryClient.invalidateQueries({ queryKey: getGetPublicPackagesQueryKey() });
+            queryClient.invalidateQueries({ queryKey: getGetPublicHotelsTransportQueryKey() });
+            queryClient.invalidateQueries({ queryKey: getGetPublicDestinationsSummaryQueryKey() });
             toast.success("Hotel created");
             setIsDialogOpen(false);
           },
@@ -147,6 +156,9 @@ export default function AdminHotels() {
         {
           onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: getListHotelsQueryKey({ destinationId: parsedDestId }) });
+            queryClient.invalidateQueries({ queryKey: getGetPublicPackagesQueryKey() });
+            queryClient.invalidateQueries({ queryKey: getGetPublicHotelsTransportQueryKey() });
+            queryClient.invalidateQueries({ queryKey: getGetPublicDestinationsSummaryQueryKey() });
             toast.success("Hotel deleted");
           },
           onError: () => toast.error("Failed to delete hotel"),
