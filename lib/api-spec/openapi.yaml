@@ -3,20 +3,32 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Al Jude Travel Agency API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: admin
+    description: Admin authentication
+  - name: destinations
+    description: Travel destinations
+  - name: hotels
+    description: Hotel listings
+  - name: pricingSettings
+    description: Pricing settings per destination
+  - name: charterFlights
+    description: Charter flight listings
+  - name: public
+    description: Public website data
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +36,899 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── Admin Auth ──────────────────────────────────────────────
+  /admin/login:
+    post:
+      operationId: adminLogin
+      tags: [admin]
+      summary: Admin login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminCredentials"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSession"
+        "401":
+          description: Invalid credentials
+
+  /admin/logout:
+    post:
+      operationId: adminLogout
+      tags: [admin]
+      summary: Admin logout
+      responses:
+        "200":
+          description: Logged out
+
+  /admin/me:
+    get:
+      operationId: adminGetMe
+      tags: [admin]
+      summary: Get current admin session
+      responses:
+        "200":
+          description: Session info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSession"
+        "401":
+          description: Not authenticated
+
+  # ── Destinations ─────────────────────────────────────────────
+  /destinations:
+    get:
+      operationId: listDestinations
+      tags: [destinations]
+      summary: List all destinations
+      responses:
+        "200":
+          description: List of destinations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Destination"
+    post:
+      operationId: createDestination
+      tags: [destinations]
+      summary: Create a destination (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DestinationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Destination"
+
+  /destinations/{id}:
+    get:
+      operationId: getDestination
+      tags: [destinations]
+      summary: Get destination by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Destination
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Destination"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateDestination
+      tags: [destinations]
+      summary: Update destination (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DestinationUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Destination"
+    delete:
+      operationId: deleteDestination
+      tags: [destinations]
+      summary: Delete destination (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Hotels ──────────────────────────────────────────────────
+  /hotels:
+    get:
+      operationId: listHotels
+      tags: [hotels]
+      summary: List hotels
+      parameters:
+        - name: destinationId
+          in: query
+          schema:
+            type: integer
+        - name: stars
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of hotels
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Hotel"
+    post:
+      operationId: createHotel
+      tags: [hotels]
+      summary: Create hotel (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HotelInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Hotel"
+
+  /hotels/{id}:
+    get:
+      operationId: getHotel
+      tags: [hotels]
+      summary: Get hotel by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Hotel
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Hotel"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateHotel
+      tags: [hotels]
+      summary: Update hotel (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HotelUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Hotel"
+    delete:
+      operationId: deleteHotel
+      tags: [hotels]
+      summary: Delete hotel (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Pricing Settings ─────────────────────────────────────────
+  /pricing-settings:
+    get:
+      operationId: listPricingSettings
+      tags: [pricingSettings]
+      summary: List all pricing settings
+      responses:
+        "200":
+          description: List of pricing settings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PricingSettings"
+
+  /pricing-settings/{destinationId}:
+    get:
+      operationId: getPricingSettings
+      tags: [pricingSettings]
+      summary: Get pricing settings for a destination
+      parameters:
+        - name: destinationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Pricing settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PricingSettings"
+        "404":
+          description: Not found
+    put:
+      operationId: upsertPricingSettings
+      tags: [pricingSettings]
+      summary: Create or update pricing settings for a destination (admin)
+      parameters:
+        - name: destinationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PricingSettingsInput"
+      responses:
+        "200":
+          description: Upserted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PricingSettings"
+
+  # ── Charter Flights ──────────────────────────────────────────
+  /charter-flights:
+    get:
+      operationId: listCharterFlights
+      tags: [charterFlights]
+      summary: List charter flights
+      parameters:
+        - name: destinationId
+          in: query
+          schema:
+            type: integer
+        - name: activeOnly
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of charter flights
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CharterFlight"
+    post:
+      operationId: createCharterFlight
+      tags: [charterFlights]
+      summary: Create charter flight (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CharterFlightInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CharterFlight"
+
+  /charter-flights/{id}:
+    patch:
+      operationId: updateCharterFlight
+      tags: [charterFlights]
+      summary: Update charter flight (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CharterFlightUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CharterFlight"
+    delete:
+      operationId: deleteCharterFlight
+      tags: [charterFlights]
+      summary: Delete charter flight (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Public Website Endpoints ─────────────────────────────────
+  /public/packages:
+    get:
+      operationId: getPublicPackages
+      tags: [public]
+      summary: Get full packages (hotel + ticket + transport + profit) for all destinations
+      parameters:
+        - name: destinationId
+          in: query
+          schema:
+            type: integer
+        - name: nights
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Computed package prices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PublicPackage"
+
+  /public/hotels-transport:
+    get:
+      operationId: getPublicHotelsTransport
+      tags: [public]
+      summary: Get hotel+transport prices (no ticket) for all destinations
+      parameters:
+        - name: destinationId
+          in: query
+          schema:
+            type: integer
+        - name: nights
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Computed hotel+transport prices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PublicHotelTransport"
+
+  /public/charter-flights:
+    get:
+      operationId: getPublicCharterFlights
+      tags: [public]
+      summary: Get charter flights for public display
+      responses:
+        "200":
+          description: Public charter flights
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PublicCharterFlight"
+
+  /public/destinations-summary:
+    get:
+      operationId: getPublicDestinationsSummary
+      tags: [public]
+      summary: Get summary of all active destinations with starting prices
+      responses:
+        "200":
+          description: Destination summaries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DestinationSummary"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    # ── Admin ─────────────────────────────────────────────────
+    AdminCredentials:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+
+    AdminSession:
+      type: object
+      required: [authenticated, username]
+      properties:
+        authenticated:
+          type: boolean
+        username:
+          type: string
+
+    # ── Destination ───────────────────────────────────────────
+    Destination:
+      type: object
+      required: [id, name, slug, flag, country, isActive, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        nameAr:
+          type: ["string", "null"]
+        slug:
+          type: string
+        flag:
+          type: string
+        country:
+          type: string
+        isActive:
+          type: boolean
+        sortOrder:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    DestinationInput:
+      type: object
+      required: [name, slug, flag, country]
+      properties:
+        name:
+          type: string
+        nameAr:
+          type: string
+        slug:
+          type: string
+        flag:
+          type: string
+        country:
+          type: string
+        isActive:
+          type: boolean
+        sortOrder:
+          type: integer
+
+    DestinationUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        nameAr:
+          type: string
+        slug:
+          type: string
+        flag:
+          type: string
+        country:
+          type: string
+        isActive:
+          type: boolean
+        sortOrder:
+          type: integer
+
+    # ── Hotel ─────────────────────────────────────────────────
+    Hotel:
+      type: object
+      required: [id, destinationId, name, stars, mealBasis, currency, sglPricePerNight, dblPricePerNight, tplPricePerNight, isActive, createdAt]
+      properties:
+        id:
+          type: integer
+        destinationId:
+          type: integer
+        name:
+          type: string
+        area:
+          type: ["string", "null"]
+        stars:
+          type: integer
+        mealBasis:
+          type: string
+        currency:
+          type: string
+        sglPricePerNight:
+          type: number
+        dblPricePerNight:
+          type: number
+        tplPricePerNight:
+          type: number
+        isActive:
+          type: boolean
+        periodLabel:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    HotelInput:
+      type: object
+      required: [destinationId, name, stars, mealBasis, currency, sglPricePerNight, dblPricePerNight, tplPricePerNight]
+      properties:
+        destinationId:
+          type: integer
+        name:
+          type: string
+        area:
+          type: string
+        stars:
+          type: integer
+        mealBasis:
+          type: string
+        currency:
+          type: string
+        sglPricePerNight:
+          type: number
+        dblPricePerNight:
+          type: number
+        tplPricePerNight:
+          type: number
+        isActive:
+          type: boolean
+        periodLabel:
+          type: string
+
+    HotelUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        area:
+          type: string
+        stars:
+          type: integer
+        mealBasis:
+          type: string
+        currency:
+          type: string
+        sglPricePerNight:
+          type: number
+        dblPricePerNight:
+          type: number
+        tplPricePerNight:
+          type: number
+        isActive:
+          type: boolean
+        periodLabel:
+          type: string
+
+    # ── Pricing Settings ──────────────────────────────────────
+    PricingSettings:
+      type: object
+      required: [id, destinationId, defaultNights, ticketPriceJod, transportJod, profitJod, profitPct, exchangeRateUsdToJod, exchangeRateEurToJod, updatedAt]
+      properties:
+        id:
+          type: integer
+        destinationId:
+          type: integer
+        defaultNights:
+          type: integer
+        ticketPriceJod:
+          type: number
+        transportJod:
+          type: number
+        profitJod:
+          type: number
+        profitPct:
+          type: number
+        exchangeRateUsdToJod:
+          type: number
+        exchangeRateEurToJod:
+          type: number
+        updatedAt:
+          type: string
+          format: date-time
+
+    PricingSettingsInput:
+      type: object
+      required: [defaultNights, ticketPriceJod, transportJod, profitJod, profitPct, exchangeRateUsdToJod, exchangeRateEurToJod]
+      properties:
+        defaultNights:
+          type: integer
+        ticketPriceJod:
+          type: number
+        transportJod:
+          type: number
+        profitJod:
+          type: number
+        profitPct:
+          type: number
+        exchangeRateUsdToJod:
+          type: number
+        exchangeRateEurToJod:
+          type: number
+
+    # ── Charter Flight ────────────────────────────────────────
+    CharterFlight:
+      type: object
+      required: [id, destinationId, airline, departure, arrival, departureTime, returnTime, durationNights, roundTripPriceJod, isActive, createdAt]
+      properties:
+        id:
+          type: integer
+        destinationId:
+          type: integer
+        airline:
+          type: string
+        departure:
+          type: string
+        arrival:
+          type: string
+        departureTime:
+          type: string
+        returnTime:
+          type: string
+        durationNights:
+          type: integer
+        roundTripPriceJod:
+          type: number
+        oneWayPriceJod:
+          type: ["number", "null"]
+        baggageKg:
+          type: ["integer", "null"]
+        periodLabel:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CharterFlightInput:
+      type: object
+      required: [destinationId, airline, departure, arrival, departureTime, returnTime, durationNights, roundTripPriceJod]
+      properties:
+        destinationId:
+          type: integer
+        airline:
+          type: string
+        departure:
+          type: string
+        arrival:
+          type: string
+        departureTime:
+          type: string
+        returnTime:
+          type: string
+        durationNights:
+          type: integer
+        roundTripPriceJod:
+          type: number
+        oneWayPriceJod:
+          type: number
+        baggageKg:
+          type: integer
+        periodLabel:
+          type: string
+        isActive:
+          type: boolean
+
+    CharterFlightUpdate:
+      type: object
+      properties:
+        airline:
+          type: string
+        departure:
+          type: string
+        arrival:
+          type: string
+        departureTime:
+          type: string
+        returnTime:
+          type: string
+        durationNights:
+          type: integer
+        roundTripPriceJod:
+          type: number
+        oneWayPriceJod:
+          type: number
+        baggageKg:
+          type: integer
+        periodLabel:
+          type: string
+        isActive:
+          type: boolean
+
+    # ── Public Models ─────────────────────────────────────────
+    PublicPackage:
+      type: object
+      required: [hotelId, hotelName, destinationId, destinationName, destinationFlag, stars, mealBasis, area, nights, roomType, priceJod, ticketJod, transportJod, profitJod, hotelCostJod]
+      properties:
+        hotelId:
+          type: integer
+        hotelName:
+          type: string
+        destinationId:
+          type: integer
+        destinationName:
+          type: string
+        destinationFlag:
+          type: string
+        stars:
+          type: integer
+        mealBasis:
+          type: string
+        area:
+          type: ["string", "null"]
+        nights:
+          type: integer
+        roomType:
+          type: string
+        priceJod:
+          type: number
+        ticketJod:
+          type: number
+        transportJod:
+          type: number
+        profitJod:
+          type: number
+        hotelCostJod:
+          type: number
+
+    PublicHotelTransport:
+      type: object
+      required: [hotelId, hotelName, destinationId, destinationName, destinationFlag, stars, mealBasis, area, nights, roomType, priceJod, transportJod, hotelCostJod]
+      properties:
+        hotelId:
+          type: integer
+        hotelName:
+          type: string
+        destinationId:
+          type: integer
+        destinationName:
+          type: string
+        destinationFlag:
+          type: string
+        stars:
+          type: integer
+        mealBasis:
+          type: string
+        area:
+          type: ["string", "null"]
+        nights:
+          type: integer
+        roomType:
+          type: string
+        priceJod:
+          type: number
+        transportJod:
+          type: number
+        hotelCostJod:
+          type: number
+
+    PublicCharterFlight:
+      type: object
+      required: [id, destinationId, destinationName, destinationFlag, airline, departure, arrival, departureTime, returnTime, durationNights, roundTripPriceJod]
+      properties:
+        id:
+          type: integer
+        destinationId:
+          type: integer
+        destinationName:
+          type: string
+        destinationFlag:
+          type: string
+        airline:
+          type: string
+        departure:
+          type: string
+        arrival:
+          type: string
+        departureTime:
+          type: string
+        returnTime:
+          type: string
+        durationNights:
+          type: integer
+        roundTripPriceJod:
+          type: number
+        oneWayPriceJod:
+          type: ["number", "null"]
+        baggageKg:
+          type: ["integer", "null"]
+        periodLabel:
+          type: ["string", "null"]
+
+    DestinationSummary:
+      type: object
+      required: [id, name, nameAr, slug, flag, country, hotelCount, startingPackagePriceJod, hasCharter]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        nameAr:
+          type: ["string", "null"]
+        slug:
+          type: string
+        flag:
+          type: string
+        country:
+          type: string
+        hotelCount:
+          type: integer
+        startingPackagePriceJod:
+          type: ["number", "null"]
+        hasCharter:
+          type: boolean
